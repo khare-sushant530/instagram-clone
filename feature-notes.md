@@ -6,7 +6,7 @@
     ->logout (Token Blacklisting)
 
 =>Post
-    ->Creat
+    ->Creat 
     ->See the Feed
     ->Like post (topic to learn {mongoDB collection types})
     ->Save post
