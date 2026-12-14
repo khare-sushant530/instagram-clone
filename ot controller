@@ -1,0 +1,56 @@
+[1mdiff --git a/src/controllers/post.controller.js b/src/controllers/post.controller.js[m
+[1mindex 23081f1..46e8dda 100644[m
+[1m--- a/src/controllers/post.controller.js[m
+[1m+++ b/src/controllers/post.controller.js[m
+[36m@@ -1,6 +1,7 @@[m
+ const postModels = require("../models/post.model");[m
+ const ImageKit = require("@imagekit/nodejs");[m
+ const { toFile } = require("@imagekit/nodejs");[m
+[32m+[m[32mconst jwt = require("jsonwebtoken");[m
+ [m
+ const imagekit = ImageKit({[m
+   privatekey: process.env.IMAGEKIT_PRIVATE_KEY,[m
+[36m@@ -8,12 +9,41 @@[m [mconst imagekit = ImageKit({[m
+ async function createPostController(req, res) {[m
+   console.log("req.body", req.body, req.file);[m
+ [m
+[31m-//   --> sending file from server to imagekit [m
+[32m+[m[32m  const token = req.cookies.token;[m
+[32m+[m[32m  if (!token) {[m
+[32m+[m[32m    return res.status(401).json({[m
+[32m+[m[32m      message: "Token is not provided ,unauthorized access",[m
+[32m+[m[32m    });[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  let decoded = null;[m
+[32m+[m[32m  try {[m
+[32m+[m[32m    decoded = jwt.verify(token, process.env.JWT_SECRET);[m
+[32m+[m[32m  } catch (err) {[m
+[32m+[m[32m    return res.status(401).json({[m
+[32m+[m[32m      message: "Token is not valid ,unauthorized access",[m
+[32m+[m[32m    });[m
+[32m+[m[32m  }[m
+[32m+[m[32m  console.log("decoded", decoded);[m
+[32m+[m
+[32m+[m[32m  //   --> sending file from server to imagekit[m
+   const file = await imagekit.files.upload({[m
+     file: await toFile(Buffer.from(req.file.buffer), "file"),[m
+     fileName: "Test",[m
+[32m+[m[32m    folder: "cohort-2-insta-clone-posts-img",[m
+[32m+[m[32m  });[m
+[32m+[m
+[32m+[m
+[32m+[m[32m  const post = await postModels.create({[m
+[32m+[m[32m    caption: req.body.caption,[m
+[32m+[m[32m    userId: decoded.id,[m
+[32m+[m[32m    imgUrl: file.url,[m
+[32m+[m[32m  });[m
+[32m+[m[32m  // The HTTP 201 Created status code is used to confirm that a request succeeded and a new resource was created on the server[m
+[32m+[m[32m  res.status(201).json({[m
+[32m+[m[32m    message: "Post created successfully",[m
+[32m+[m[32m    post,[m
+   });[m
+[31m-  res.send(file, "File uploaded successfully");[m
+ }[m
+ [m
+ module.exports = {[m

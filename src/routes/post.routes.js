@@ -7,6 +7,18 @@ const multer = require("multer");
 // -->also to read the file come from frontend we need to use multer middleware in backend (types ofstorage - memoryStorage{store temporarly} and diskStorage)
 const upload = multer({ storage: multer.memoryStorage() });
 
-postRoutes.post("/", upload.single("image"), postController.createPostController);
+//->post /api/posts
+postRoutes.post(
+  "/",
+  upload.single("image"),
+  postController.createPostController,
+);
+
+//->Get /api/posts
+postRoutes.get("/", postController.getAllPostsController);
+
+//-> GET /api/posts/details/:postId
+// returns the details of a specific post based on the provided postId also check whether the post belong to user that is request come from
+postRoutes.get("/details/:postId", postController.getPostDetailsController);
 
 module.exports = postRoutes;

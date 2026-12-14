@@ -7,13 +7,13 @@ const postSchema = new mongoose.Schema({
   },
   imgUrl: {
     type: String,
-    require: [true, "image is required for creating post"],
+    required: [true, "image is required for creating post"],
   },
   //-> userId is required for creating post
   user: {
     ref: "User",
     type: mongoose.Schema.Types.ObjectId,
-    require: [true, "userId is required for creating post"],
+    required: [true, "userId is required for creating post"],
   },
 });
 
