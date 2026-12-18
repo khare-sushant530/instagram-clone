@@ -4,18 +4,18 @@ const userSchema = new mongoose.Schema({
   username: {
     type: String,
     unique: [true, "Username already exists"],
-    require: [true, "username is required"],
+    required: [true, "username is required"],
   },
 
   email: {
     type: String,
     unique: [true, "Email already exists"],
-    require: [true, "email is required"],
+    required: [true, "email is required"],
   },
 
   password: {
     type: String,
-    require: [true, "password is required"],
+    required: [true, "password is required"],
   },
 
   bio: String,
@@ -24,6 +24,18 @@ const userSchema = new mongoose.Schema({
     default:
       "https://ik.imagekit.io/sushantimage/user-default.jpg?updatedAt=1793191746201",
   },
+  followers: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "users",
+    },
+  ],
+  following: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "users",
+    },
+  ],
 });
 
 const UserModel = mongoose.model("User", userSchema);
