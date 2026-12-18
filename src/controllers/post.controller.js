@@ -8,24 +8,7 @@ const imagekit = ImageKit({
 });
 
 async function createPostController(req, res) {
-  console.log("req.body", req.body, req.file);
-
-  const token = req.cookies.token;
-  if (!token) {
-    return res.status(401).json({
-      message: "Token is not provided ,unauthorized access",
-    });
-  }
-
-  let decoded = null;
-  try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
-  } catch (err) {
-    return res.status(401).json({
-      message: "Token is not valid ,unauthorized access",
-    });
-  }
-  console.log("decoded", decoded);
+  //->
 
   //   --> sending file from server to imagekit
   const file = await imagekit.files.upload({
@@ -36,8 +19,9 @@ async function createPostController(req, res) {
 
   const post = await postModels.create({
     caption: req.body.caption,
-    user: decoded.id,
     imgUrl: file.url,
+    //->using muiddle new property req.user.id 
+    user: req.user.id,
   });
   // The HTTP 201 Created status code is used to confirm that a request succeeded and a new resource was created on the server
   res.status(201).json({
@@ -47,23 +31,12 @@ async function createPostController(req, res) {
 }
 
 async function getAllPostsController(req, res) {
-  const token = req.cookies.token;
+  
 
-  let decoded = null;
-
-  try {
-    const decode = jwt.verify(token, process.env.JWT_SECRET);
-    decoded = decode;
-  } catch (err) {
-    return res.status(401).json({
-      message: "Token is not valid ,unauthorized access",
-    });
-  }
-
-  const user = decoded.id;
+  const userId = req.user.id
 
   const posts = await postModels.find({
-    user: decoded.id,
+    user: userId,
   });
 
   res.status(200).json({
@@ -72,27 +45,12 @@ async function getAllPostsController(req, res) {
   });
 }
 
+//GET api.posts/details/:postid
+//-return an detail bout specific post withthe id. also check whether the post belong to the user that is requesting
 async function getPostDetailsController(req, res) {
   //->Check the user
-  const token = req.cookies.token;
-
-  if (!token) {
-    return res.status(401).json({
-      message: "unAuthorize access ",
-    });
-  }
-
-  let decoded;
-
-  try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
-  } catch (err) {
-    return res.status(401).json({
-      message: "Invalid token",
-    });
-  }
-
-  const userId = decoded.id;
+  
+  const userId = req.user.id;
   const postId = req.params.postId;
 
   const post = await postModels.findById(postId);
