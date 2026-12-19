@@ -2,21 +2,28 @@ const mongoose = require("mongoose");
 
 const followSchema = new mongoose.Schema(
   {
+    //->storing username 
     follower: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: [true, "Follower is required"],
+      type: String,
     },
     followee: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: [true, "Followee is required"],
+      type: String,
     },
+  },
+  status:{
+    type:String,
+    default:"pending",
+    enum:{
+      values:['pending',"accepted","rejected"],
+      message:"status can only be pending accepted or rejected"
+    }
   },
   {
     timestamps: true,
   },
 );
+//->follower must follow followee only one time and once it record create it is final , each record must unique
+followSchema.index({follwer:1,followee:1},{unique:true })
 
 const followModel = mongoose.model("follows", followSchema);
 
